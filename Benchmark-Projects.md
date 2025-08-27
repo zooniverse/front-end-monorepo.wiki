@@ -6,7 +6,7 @@ _aka So You Want to Build a Specific Kind of Zooniverse Project and Need a Templ
 
 **Benchmark Projects** are [Zooniverse projects](https://www.zooniverse.org/projects) that serve as templates or examples for others of its kind. This document lists all Benchmark Projects, their purpose, their features, and how to create one from scratch.
 
-Currently, this document is written specifically by & for the internal Zooniverse team, but we intend to expand the intended audience to include all project owners & collaborators.
+Currently, this document is written specifically by & for the internal Zooniverse team, but we intend to expand the intended audience to include all project owners & collaborators. We assume readers already know the basic anatomy of a Zooniverse Project, and know the differences between Projects, Workflows, Subject Sets, and Tasks.
 
 🔐 _Note: if you see this lock & key icon, it means that the associated link/resource/etc is only available to Zooniverse team members._
 
@@ -24,7 +24,7 @@ The Zooniverse has a lot of features and a lot of moving parts, and sometimes th
 
 ## Minimal Project
 
-The Minimal Project™ is the simplest version of a Zooniverse project that makes sense. It contains simple image Subjects, and one Yes/No Question Task.
+The Minimal Project™ is the simplest version of a Zooniverse project that makes sense. It contains simple image Subjects, and a Workflow with one Yes/No Question Task.
 
 - View the Project: TODO
 - 🔐 Edit the Project: TODO
