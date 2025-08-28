@@ -50,6 +50,19 @@ Also see:
 - Project: create a new Project. Provide name, description, and introduction.
   - Visibility: set to state=**public** and visibility=**live**
 
+🛠️ The Project Resource should look like this:
+
+```
+minimalBenchmarkProject = {
+  configuration: {},
+  description: "The Minimal Benchmark Project is the simplest version of a Zooniverse project that makes sense.",
+  display_name: "Minimal Benchmark Project",
+  introduction: "The Minimal Benchmark Project is the simplest version of a Zooniverse project that makes sense.",
+  live: true,
+  private: false
+}
+```
+
 **Subjects & Subject Set:**
 - Create a new Subject Set, call it "Example Cat Photos"
   - Just drag & drop any number of kitten JPEGs into Project Builder => Subject Set => "Example Cat Photos".
@@ -109,6 +122,9 @@ isThisCuteWorkflow = {
 
 </details>
 
+### Notes
+
+This entry was last reviewed 28 Aug 2025.
 
 
 
