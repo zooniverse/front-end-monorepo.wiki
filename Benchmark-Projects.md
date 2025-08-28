@@ -8,7 +8,9 @@ _aka So You Want to Build a Specific Kind of Zooniverse Project and Need a Templ
 
 Currently, this document is written specifically by & for the internal Zooniverse team, but we intend to expand the intended audience to include all project owners & collaborators. We assume readers already know the basic anatomy of a Zooniverse Project, and know the differences between Projects, Workflows, Subject Sets, and Tasks.
 
-🔐 _Note: if you see this lock & key icon, it means that the associated link/resource/etc is only available to Zooniverse team members._
+Notes:
+- 🔐 _if you see this lock & key icon, it means that the associated link/resource/etc is only available to Zooniverse team members._
+- 🛠️ _if you see this hammer & wrench icon, it means expect technical nerdery that may only make sense to Zooniverse developers. Please ping one of them if you have questions about their alien jargon._
 
 **Why Benchmark Projects?**
 
@@ -22,16 +24,98 @@ The Zooniverse has a lot of features and a lot of moving parts, and sometimes th
 **Related Documentation:**
 - 🔐 [Experimental Tools](https://github.com/zooniverse/how-to-zooniverse/blob/master/ProjectLifecycle/experimental_tools.md)
 
-## Minimal Project
+## Minimal Benchmark Project
 
-The Minimal Project™ is the simplest version of a Zooniverse project that makes sense. It contains simple image Subjects, and a Workflow with one Yes/No Question Task.
+The Minimal Benchmark Project™ is the simplest version of a Zooniverse project that makes sense. It contains simple image Subjects, and a Workflow with one Yes/No Question Task.
 
-- View the Project: TODO
-- 🔐 Edit the Project: TODO
+- View the Project: https://frontend.preview.zooniverse.org/projects/darkeshard/minimal-benchmark-project
+- 🔐 Edit the Project: https://www.zooniverse.org/lab/30997
+
+Notable Features:
+- None.
+- Although simple, this is useful for baseline tests. If you're unable to run the project, then you know something has gone horribly wrong somewhere. (e.g. new code changes break the classifier, cat has unplugged WiFi router again, Panoptes server is on fire, etc)
 
 Also see:
 - 🐱 [I Fancy Cats](https://www.zooniverse.org/projects/brooke/i-fancy-cats?env=staging), the original Benchmark Project that uses photos of kittens to test various Task types.
 
 ### Anatomy (aka Making Your Own)
 
-TODO
+<details>
+<summary>Step-by-Step</summary>
+
+**Project:**
+
+- Sign in the Zooniverse and go to the [Project Builder.](https://www.zooniverse.org/lab)
+- Project: create a new Project. Provide name, description, and introduction.
+  - Visibility: set to state=**public** and visibility=**live**
+
+**Subjects & Subject Set:**
+- Create a new Subject Set, call it "Example Cat Photos"
+  - Just drag & drop any number of kitten JPEGs into Project Builder => Subject Set => "Example Cat Photos".
+  - A manifest file isn't required, but if you really want to...
+
+<details>
+<summary>...here's an example manifest.csv and cat photos</summary>
+
+You can use this example manifest file, and find the cat photos on Wikimedia Commons:
+
+```
+filename,origin
+cat-001a.jpg,"https://commons.wikimedia.org/wiki/File:Six_weeks_old_cat_(aka)%2Ejpg"
+cat-002a.jpg,"https://commons.wikimedia.org/wiki/File:Felis_catus-cat_on_snow%2Ejpg"
+cat-003a.jpg,"https://commons.wikimedia.org/wiki/File:Our_feral_cats_4%2Ejpg"
+cat-004a.jpg,"https://commons.wikimedia.org/wiki/File:Domestic_cat_2011_G02%2Ejpg"
+cat-005a.jpg,"https://commons.wikimedia.org/wiki/File:Domestic_cat_by_Shagil_Kannur%2Ejpg"
+```
+
+</details>
+
+**Workflow:**
+
+- Create a new Workflow, call it "Is This Cute?"
+  - Add a Question Task with...
+    - question/instructions/main text: _"Is this cat adorable?"
+    - two answers: "Yes" and "No", both which immediately submit the Classification.
+  - Add "Example Cat Photos" to its Associated Subject Sets.
+  - Set the Workflow as 'active'.
+
+<details>
+<summary>🛠️ Workflow Resource should look like this</summary>
+
+```
+isThisCuteWorkflow = {
+  active: true,
+  configuration: {},
+  display_name: "Is This Cute?",
+  links: {
+    project: "((Project ID))",
+    subjects: [ "((SubjectSet ID of Example Cat Photos))" ]
+  },
+  steps: [
+    [
+      "P0",
+      { stepKey: "P0", taskKeys: ["T0"] }
+    ]
+  ],
+  tasks: {
+    "T0": {
+      answers: [
+        { label: "Yes" },
+        { label: "No" }
+      ],
+      help: "",
+      required: false,
+      question: "Is this cat adorable?",
+      type: "single"
+    }
+  }
+}
+```
+
+🛠️⚠️ Advanced technical nerdery: we can tell that this Workflow was built for the FEM Classifier, since it has explicit `steps`. Workflows built for the classic PFE Classifier don't use `steps`, and would need something like `first_task = "T0"`. That said, this Workflow will _still_ work on the FEM classifier even if `steps = []`, since there's some backwards compatibility that lets it extrapolate `steps` at runtime.
+
+</details>
+
+
+
+
