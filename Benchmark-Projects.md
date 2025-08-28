@@ -28,8 +28,9 @@ The Zooniverse has a lot of features and a lot of moving parts, and sometimes th
 
 The Minimal Benchmark Project™ is the simplest version of a Zooniverse project that makes sense. It contains simple image Subjects, and a Workflow with one Yes/No Question Task.
 
-- View the Project: https://frontend.preview.zooniverse.org/projects/darkeshard/minimal-benchmark-project
+- View the Project: https://frontend.preview.zooniverse.org/projects/darkeshard/minimal-benchmark-project (FEM Classifier)
 - 🔐 Edit the Project: https://www.zooniverse.org/lab/30997
+- 🔐 Edit the main Workflow: https://www.zooniverse.org/lab/30997/workflows/editor/29742
 
 Notable Features:
 - None.
@@ -41,7 +42,7 @@ Also see:
 ### Anatomy (aka Making Your Own)
 
 <details>
-<summary>Step-by-Step</summary>
+<summary>Making a Minimal Benchmark Project</summary>
 
 **Project:**
 
@@ -52,12 +53,7 @@ Also see:
 **Subjects & Subject Set:**
 - Create a new Subject Set, call it "Example Cat Photos"
   - Just drag & drop any number of kitten JPEGs into Project Builder => Subject Set => "Example Cat Photos".
-  - A manifest file isn't required, but if you really want to...
-
-<details>
-<summary>...here's an example manifest.csv and cat photos</summary>
-
-You can use this example manifest file, and find the cat photos on Wikimedia Commons:
+  - A manifest file isn't required... but if you really want to, we have an example manifest.csv with cat photos you can find on Wikimedia Commons:
 
 ```
 filename,origin
@@ -68,8 +64,6 @@ cat-004a.jpg,"https://commons.wikimedia.org/wiki/File:Domestic_cat_2011_G02%2Ejp
 cat-005a.jpg,"https://commons.wikimedia.org/wiki/File:Domestic_cat_by_Shagil_Kannur%2Ejpg"
 ```
 
-</details>
-
 **Workflow:**
 
 - Create a new Workflow, call it "Is This Cute?"
@@ -77,10 +71,9 @@ cat-005a.jpg,"https://commons.wikimedia.org/wiki/File:Domestic_cat_by_Shagil_Kan
     - question/instructions/main text: _"Is this cat adorable?"
     - two answers: "Yes" and "No", both which immediately submit the Classification.
   - Add "Example Cat Photos" to its Associated Subject Sets.
-  - Set the Workflow as 'active'.
+  - Set the Workflow as 'active'. (Note: this can be done on the _Workflows listing page,_ not from within the _edit Workflow page_)
 
-<details>
-<summary>🛠️ Workflow Resource should look like this</summary>
+🛠️ The Workflow Resource should look like this:
 
 ```
 isThisCuteWorkflow = {
