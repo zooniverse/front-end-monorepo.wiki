@@ -24,7 +24,11 @@ The Zooniverse has a lot of features and a lot of moving parts, and sometimes th
 **Related Documentation:**
 - 🔐 [Experimental Tools](https://github.com/zooniverse/how-to-zooniverse/blob/master/ProjectLifecycle/experimental_tools.md)
 
+
+
 ## Minimal Benchmark Project
+
+<img width="751" height="346" alt="Minimal Benchmark Project" src="https://github.com/user-attachments/assets/58276300-24ea-4b9d-86c1-43ea3f380e30" />
 
 The Minimal Benchmark Project™ is the simplest version of a Zooniverse project that makes sense. It contains simple image Subjects, and a Workflow with one Yes/No Question Task.
 
@@ -127,6 +131,50 @@ isThisCuteWorkflow = {
 ```
 
 🛠️⚠️ Advanced technical nerdery: we can tell that this Workflow was built for the FEM Classifier, since it has explicit `steps`. Workflows built for the classic PFE Classifier don't use `steps`, and would need something like `first_task = "T0"`. That said, this Workflow will _still_ work on the FEM classifier even if `steps = []`, since there's some backwards compatibility that lets it extrapolate `steps` at runtime.
+
+</details>
+
+### Notes
+
+This entry was last reviewed 6 Sep 2025.
+
+
+
+## Transcription Benchmark Project
+
+TODO: add screenshot
+
+The Transcription Benchmark Project™ demonstrates how we can use Transcription Tasks to allow volunteers to transcribe text from (an image of) a page. Transcription Projects on the Zooniverse are usually used by researchers to help understand & record the contents of handwritten letters, or ancient manuscripts, or similar things that automated [OCR](https://en.wikipedia.org/wiki/Optical_character_recognition) has difficulty recognising.
+
+Features: 
+- Transcription Task: contains two sub-parts
+  - The Actual Transcription Task: lets volunteers mark the start & end of a line of text on a page, and then input the content of that line of text.
+  - A Question Task: asks "has everything on this page been _fully_ transcribed?" (Used to determine if a Subject should be retired.)
+- Aggregated transcriptions on Subjects: i.e. transcriptions from other volunteers are displayed while you're transcribing.
+  - This lets you "compare notes" with others, and figure out which parts of the page have been fully transcribed.
+  - This is powered by a [Caesar](https://caesar.zooniverse.org/) workflow configuration.
+
+TODO: explain retirement rules.
+
+Also see:
+- [Anti-Slavery Manuscripts](https://www.antislaverymanuscripts.org/) and [Scribes of the Cairo Geniza](https://www.scribesofthecairogeniza.org/), some of the earliest iterations of Zooniverse Transcription Projects. These were built on their own custom front ends.
+
+### Anatomy / Configuration
+
+**Project:** enable the `transcription-task` Experimental Tool. (TODO: check if this is still the case)
+
+**Workflow:**
+- contains one Transcription Task (which consists of two Tasks packaged in one Step).
+- NOTE: at the moment, this can/should only be built on the classic Project Builder edit workflow page (FEM-Lab ver).
+
+**Caesar:** TODO
+
+**Subjects:**
+- a collection of image Subjects, with each image being a scan/photo of a handwritten page/ancient manuscript/etc.
+  - Note: a Subject can have multiple images. This is useful if you want each subject as a "book" with multiple "pages" (images).
+
+<details>
+<summary>🛠️ Technical Details: TODO</summary>
 
 </details>
 
