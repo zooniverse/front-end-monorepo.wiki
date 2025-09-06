@@ -39,10 +39,18 @@ Notable Features:
 Also see:
 - 🐱 [I Fancy Cats](https://www.zooniverse.org/projects/brooke/i-fancy-cats?env=staging), the original Benchmark Project that uses photos of kittens to test various Task types.
 
-### Anatomy (aka Making Your Own)
+### Anatomy / Configuration
+
+**Project:** standard project setup. No special configurations.
+
+**Workflow:** one standard workflow built in the FEM Pages Editor (aka Workflow Editor). Contains 1x Single Answer Question Task, with a "Yes" choice and a "No" choice.
+
+**Subjects:** a collection of single-image Subjects, preferably of cute cats.
+
+If you really want technical details, here's...
 
 <details>
-<summary>Making a Minimal Benchmark Project</summary>
+<summary>How To Make a Minimal Benchmark Project (Step-by-Step)</summary>
 
 **Project:**
 
@@ -124,7 +132,4 @@ isThisCuteWorkflow = {
 
 ### Notes
 
-This entry was last reviewed 28 Aug 2025.
-
-
-
+This entry was last reviewed 6 Sep 2025.
