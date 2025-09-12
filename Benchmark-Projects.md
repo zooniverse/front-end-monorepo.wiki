@@ -122,8 +122,8 @@ isThisCuteWorkflow = {
         { label: "No" }
       ],
       help: "",
-      required: false,
       question: "Is this cat adorable?",
+      required: false,
       type: "single"
     }
   }
@@ -146,6 +146,10 @@ TODO: add screenshot
 
 The Transcription Benchmark Project™ demonstrates how we can use Transcription Tasks to allow volunteers to transcribe text from (an image of) a page. Transcription Projects on the Zooniverse are usually used by researchers to help understand & record the contents of handwritten letters, or ancient manuscripts, or similar things that automated [OCR](https://en.wikipedia.org/wiki/Optical_character_recognition) has difficulty recognising.
 
+- View the Project: https://frontend.preview.zooniverse.org/projects/darkeshard/transcription-benchmark-project (FEM Classifier)
+- 🔐 Edit the Project: https://www.zooniverse.org/lab/31083
+- 🔐 Edit the main Workflow: https://www.zooniverse.org/lab/31083/workflows/29904
+
 Features: 
 - Transcription Task: contains two sub-parts
   - The Actual Transcription Task: lets volunteers mark the start & end of a line of text on a page, and then input the content of that line of text.
@@ -156,12 +160,15 @@ Features:
 
 TODO: explain retirement rules.
 
+Also note:
+- This project has the 'transcription-task' and 'fem-lab' experimental tools enabled.
+
 Also see:
 - [Anti-Slavery Manuscripts](https://www.antislaverymanuscripts.org/) and [Scribes of the Cairo Geniza](https://www.scribesofthecairogeniza.org/), some of the earliest iterations of Zooniverse Transcription Projects. These were built on their own custom front ends.
 
 ### Anatomy / Configuration
 
-**Project:** enable the `transcription-task` Experimental Tool. (TODO: check if this is still the case)
+**Project:** enable the `transcription-task` and (optionally) `fem-lab` Experimental Tools.
 
 **Workflow:**
 - contains one Transcription Task (which consists of two Tasks packaged in one Step).
@@ -176,8 +183,63 @@ Also see:
 <details>
 <summary>🛠️ Technical Details: TODO</summary>
 
+**Workflow:**
+
+```
+simpleTranscriptionWorkflow = {
+  active: true,
+  configuration: {
+    classifier_version: "2.0",
+    subject_viewer: "multiFrame"
+  },
+  display_name: "Simple Transcription WF",
+  links: {
+    project: "((Project ID))",
+    subjects: [ "((SubjectSet ID))" ]
+  },
+  steps: [
+    [
+      "S0",
+      { stepKey: "S0", taskKeys: ["T0", "T1"] }
+    ]
+  ],
+  tasks: {
+    "T0": {
+      help: "",
+      instruction: "Underline a single row of text by clicking at the start and end of the line, and follow the instructions on the pop-up for transcribing the text you’ve just underlined.",
+      tools: [
+        {
+          color: "",
+          details: [
+            {
+              help: "",
+              instruction: "Transcribe the line of text that you've marked.",
+              required: "true",
+              type: "text"
+            }
+          ],
+          label: "Single line of text",
+          type: "transcriptionLine"
+        }
+      ],
+      type: "transcription"
+    },
+    "T1": {
+      answers: [
+        { label: "Yes" },
+        { label: "No" }
+      ],
+      help: "",
+      question: "Have all the volunteer-made underline marks turned grey?",
+      required: true,
+      type: "single"
+    }
+  }
+}
+```
+
 </details>
 
 ### Notes
 
-This entry was last reviewed 6 Sep 2025.
+This entry was last reviewed 13 Sep 2025.
