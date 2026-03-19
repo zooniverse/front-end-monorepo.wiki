@@ -20,3 +20,12 @@ Scenario 1: Consolidate to app-root
 - app-root would control all “context providers” such as signed-in user, UI theme, and other user-specific preferences that could eventually be applied to the entire site (like language preference).
 - The scenario would require us to convert app-project first to an App Router, and then extract its contents to a library (lib-project), and finally consume lib-project in app-root.
 - The advantage to this scenario is that all webpages would eventually use the same context provider strategy and only one app would be deployed by devOps.
+
+Scenario 2: Keep two separate NextJS apps
+
+- The advantage here is less dev time toward refactoring. For instance, the reason we didn’t consolidate to one app at the initialization of app-root is simply because of the amount of work required to modernize app-project’s code to the latest NextJS features, and split out the UI components to their own FEM library.
+- Even if we keep two NextJS apps in FEM, ideally app-project will be converted from a Pages Router to an App Router.
+
+Some discussion on this topic is documented in Discussion #5089 from the User Stats & Group effort in ‘23/’24. The outcome was ..
+
+(To edit once officially decided) Read more about the planned NextJS architecture in ADR ?
