@@ -1,10 +1,10 @@
 # front-end-monorepo (FEM)
 
-FEM is the frontend to the [Zooniverse website](https://www.zooniverse.org). It is a rebuild of Panoptes-Front-End with additional features.
+FEM is the frontend to the [Zooniverse website](https://www.zooniverse.org). It is a rebuild of [Panoptes-Front-End](https://github.com/zooniverse/Panoptes-Front-End) with additional features.
 
 ## FEM Zooniverse Apps
 
-ADR 2 briefly explains how FEM was initialized. At the Zooniverse Team Meeting April 2018, it was decided that Panoptes-Front-End (PFE) would be broken up into modular libraries and apps inside a monorepo. NextJS was chosen as the SSR framework, and an emphasis on modular code instead of monoliths was mentioned in [CONTRIBUTING.md](http://contributing.md). 
+[ADR #2](https://github.com/zooniverse/front-end-monorepo/blob/main/docs/arch/adr-02.md) briefly explains how FEM was initialized. At the Zooniverse Team Meeting April 2018, it was decided that [Panoptes-Front-End](https://github.com/zooniverse/Panoptes-Front-End) (PFE) would be broken up into modular libraries and apps inside a monorepo. NextJS was chosen as the SSR framework, and an emphasis on modular code instead of monoliths was mentioned in [CONTRIBUTING.md](http://contributing.md). 
 
 Beyond the mentioned guidelines, there’s not much “big picture” documentation from the initial discussions about FEM’s broader architecture plan. What follows in this wiki is an overview of the evolution of apps and libraries in FEM, its current architecture, and guiding principles for development of its architecture during the continued migration of the Zooniverse routes from PFE to FEM.
 
@@ -34,7 +34,7 @@ Some discussion on this topic is documented in [Discussion #5089](https://github
 
 - This is the OG NextJS app in FEM. It handles all Zooniverse projects at the route `/projects/[owner]/[projectName]`, `/projects/[owner]/[projectName]/classify`, and `/projects/[owner]/[projectName]/about`
     - Zooniverse projects now point to the FEM frontend by default (only their homepage, classify, and about pages), with a select list of projects pointing to the legacy PFE frontend. You can find the list of projects “held back” on PFE in its slugList.js.
-- The  `/talk`, `/stats`, and `/recents` project pages point to the PFE frontend for all Zooniverse projects. Their rebuild in FEM is planned for 2026 and onwards.
+- The  `/talk`, `/stats`, `/collect` and `/recents` project pages point to the PFE frontend for all Zooniverse projects. Their rebuild in FEM is planned for 2026 and onwards.
 - app-project has a `basePath` config as `/projects` because during the first couple of years of FEM development, there were two NextJS apps, app-project and app-content-pages. When the apps were launched, a single domain could only host one NextJS app. Each app was given its own subdomain: `fe-content-pages.zooniverse.org` and `fe-projects.zooniverse.org` and then proxied URLs from `www.zooniverse.org` to those domains (ADR 36).
     - app-content-pages has since been absorbed into app-root.
     - We still have two NextJS apps in FEM. app-root does not use a `basePath`.
