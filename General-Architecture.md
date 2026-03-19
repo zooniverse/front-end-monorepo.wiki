@@ -35,9 +35,10 @@ Some discussion on this topic is documented in [Discussion #5089](https://github
 - This is the OG NextJS app in FEM. It handles all Zooniverse projects at the route `/projects/[owner]/[projectName]`, `/projects/[owner]/[projectName]/classify`, and `/projects/[owner]/[projectName]/about`
     - Zooniverse projects now point to the FEM frontend by default (only their homepage, classify, and about pages), with a select list of projects pointing to the legacy PFE frontend. You can find the list of projects “held back” on PFE in its [slugList.js](https://github.com/zooniverse/Panoptes-Front-End/blob/main/app/slugList.js).
 - The  `/talk`, `/stats`, `/collect` and `/recents` project pages point to the PFE frontend for all Zooniverse projects. Their rebuild in FEM is planned for 2026 and onwards.
-- app-project has a `basePath` config as `/projects` because during the first couple of years of FEM development, there were two NextJS apps, app-project and app-content-pages. When the apps were launched, a single domain could only host one NextJS app. Each app was given its own subdomain: `fe-content-pages.zooniverse.org` and `fe-projects.zooniverse.org` and then proxied URLs from `www.zooniverse.org` to those domains ([ADR #36](https://github.com/zooniverse/front-end-monorepo/blob/main/docs/arch/adr-36.md)).
+- app-project has a `basePath` config as `/projects` because during the first couple of years of FEM development, there were two NextJS apps, app-project and app-content-pages. When the apps were launched, a single domain could only host one NextJS app. Each app was given its own subdomain: `fe-content-pages.zooniverse.org` and `fe-project.zooniverse.org` and then proxied URLs from `www.zooniverse.org` to those domains ([ADR #36](https://github.com/zooniverse/front-end-monorepo/blob/main/docs/arch/adr-36.md)).
     - app-content-pages has since been absorbed into app-root.
-    - We still have two NextJS apps in FEM. app-root does not use a `basePath`.
+    - We still have two NextJS apps in FEM.
+- This app is deployed at https://fe-project.zooniverse.org.
 
 ### app-root
 
@@ -53,6 +54,7 @@ Some discussion on this topic is documented in [Discussion #5089](https://github
 - Why weren’t the above routes simply added to app-project?
     - app-project’s router is and always was a Pages Router. In 2023, Next’s App Router was released as a stable feature, and at the Zooniverse Team Meeting July 2023 it was decided the “new” FEM routes would be handled by a new FEM app with the latest SSR features.
     - app-project is configured with a `basePath` of `/projects`.
+- app-root is deployed at https://fe-root.zooniverse.org/
 
 ## FEM Zooniverse Libraries
 
