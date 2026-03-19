@@ -73,8 +73,8 @@ Some discussion on this topic is documented in [Discussion #5089](https://github
 
 ### lib-content
 
-- A library for components used in content pages such as About Zooniverse, Get Involved, Policies, and signed-out Homepage.
-- The components in this library are imported into app-root. For example, the `/about` page.
+- A [library of components](https://github.com/zooniverse/front-end-monorepo/tree/main/packages/lib-content) used in content pages such as About Zooniverse, Get Involved, Policies, and signed-out Homepage.
+- The components in this library are imported into app-root. For example, the [About page](https://github.com/zooniverse/front-end-monorepo/blob/main/packages/app-root/src/app/about/page.js).
 
 ### lib-grommet-theme
 
