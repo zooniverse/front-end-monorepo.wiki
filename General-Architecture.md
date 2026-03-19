@@ -2,7 +2,7 @@
 
 FEM is the frontend to the [Zooniverse website](https://www.zooniverse.org). It is a rebuild of Panoptes-Front-End with additional features.
 
-## Next.js Apps
+## FEM Zooniverse Apps
 
 ADR 2 briefly explains how FEM was initialized. At the Zooniverse Team Meeting April 2018, it was decided that Panoptes-Front-End (PFE) would be broken up into modular libraries and apps inside a monorepo. NextJS was chosen as the SSR framework, and an emphasis on modular code instead of monoliths was mentioned in [CONTRIBUTING.md](http://contributing.md). 
 
