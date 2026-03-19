@@ -52,19 +52,18 @@ Some discussion on this topic is documented in [Discussion #5089](https://github
     - `/projects`(Only the exact path, which is the Zooniverse Projects page)
 - This app’s dependencies are intentionally minimal. It does not contain libraries for test suites or Storybook. Those development tools are in the FEM Zooniverse libraries described below.
 - Why weren’t the above routes simply added to app-project?
-    - app-project’s router is and always was a Pages Router. In 2023, Next’s App Router was released as a stable feature, and at the Zooniverse Team Meeting July 2023 it was decided the “new” FEM routes would be handled by a new FEM app with the latest SSR features.
-    - app-project is configured with a `basePath` of `/projects`.
+    - app-project’s router is and always was a Pages Router. In 2023, Next’s App Router was released as a stable feature, and at the Zooniverse Team Meeting July 2023 it was decided the “new” FEM routes would be handled by a new FEM app with the latest SSR features. Also, app-project is configured with a `basePath` of `/projects`, and we were rebuild page routes not on the `/projects` path.
 - app-root is deployed at https://fe-root.zooniverse.org/
 
 ## FEM Zooniverse Libraries
 
 ### lib-async-states
 
-- The primary export is a frozen object of async states to use in data stores.
+- The primary export is a frozen [object of async states](https://github.com/zooniverse/front-end-monorepo/blob/main/packages/lib-async-states/src/async-states.js) to use in data stores.
 - Used in lib-classifier to define ready states in the mobx-state-tree. For example, the task area in the classification interface should be disabled until the subject area is successfully loaded.
 - Used in app-project to define app loading state. For example, certain UI components depend on “user project preferences” successfully loaded.
-- Used in lib-subject-viewers to define loading state of the VolumetricViewer.
-- Used in lib-user to define success or error state when exporting stats data.
+- Used in lib-subject-viewers to define [loading state of the VolumetricViewer](https://github.com/zooniverse/front-end-monorepo/blob/d37aaf6da54a4f330423721f03ccd019b2352e67/packages/lib-subject-viewers/src/VolumetricViewer/VolumetricFull/VolumetricFull.jsx#L66-L72).
+- Used in lib-user to define [success or error state](https://github.com/zooniverse/front-end-monorepo/blob/d37aaf6da54a4f330423721f03ccd019b2352e67/packages/lib-user/src/components/Contributors/components/ExportStats/ExportStats.jsx#L108) when exporting stats data.
 
 ### lib-classifier
 
