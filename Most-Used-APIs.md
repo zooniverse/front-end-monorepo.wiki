@@ -124,8 +124,92 @@ Currently only two paths exist (transcription + drawing). Mixed reducer types in
 
 ## Talk
 
+Talk is Zooniverse's message-board space. Each project has its own Talk boards that act as a forum for volunteers to interact with one another as well as the research team. You can find the API source code at the [Talk API repository](https://github.com/zooniverse/talk-api).
+
+### Resource Hierarchy
+
+Talk organizes content in the following hierarchy:
+
+| Level | Description | Examples |
+| ----- | ----------- | -------- |
+| **Board** | A top-level container for discussions around a specific topic | Notes (on subjects), Help, or Chat |
+| **Discussion** | A parent of comments, grouping related conversation threads within a board | Subject 987, Issue with Workflow, or Favorite Planet |
+| **Comment** | An individual message or response within a discussion | "Is it an alien?", "I can't draw on the image", or "Jupiter is the best!" |
+
+### Basic Talk GET Examples
+
+For retrieving all discussions in a board:
+
+```http
+GET https://talk.zooniverse.org/boards/1/discussions
+```
+
+For retrieving discussions scoped to a specific project and subject, sorted by most recent comment activity:
+
+```http
+GET https://talk.zooniverse.org/discussions?section=project-6789&focus_id=12345&focus_type=Subject&sort=-last_comment_created_at
+```
+
+For retrieving all comments in a discussion, sorted by newest first:
+
+```http
+GET https://talk.zooniverse.org/discussions/123/comments?sort=-created_at
+```
+
+### talkAPI from @zooniverse/panoptes-js
+
+Typically, FEM uses the [talkAPI client](https://github.com/zooniverse/front-end-monorepo/blob/main/packages/lib-panoptes-js/src/talkAPI.js), often with a custom hook.
+
+### talkAPI Custom Hook Examples
+
+The request for discussions scoped to a specific project and subject, through a [talk API discussions hook](https://github.com/zooniverse/front-end-monorepo/blob/main/packages/app-project/src/hooks/useDiscussions.js):
+
+```javascript
+const { data: discussions, error, isLoading } = useDiscussions({
+  section: 'project-6789',
+  focus_id: '12345',
+  focus_type: 'Subject',
+  sort: '-last_comment_created_at'
+})
+```
+
+The request for all comments in a discussion, sorted by newest first, through a [talk API comments hook](https://github.com/zooniverse/front-end-monorepo/blob/main/packages/app-project/src/hooks/useComments.js):
+
+```javascript
+const { data: comments, error, isLoading } = useComments({
+  discussion_id: '123',
+  sort: '-created_at'
+})
+```
+
+The hooks handle client-side authorization with Panoptes auth tokens and provides loading/error state management via SWR.
+
+### Authorization
+
+Certain Talk resources require specific user roles or permissions:
+
+* Moderation endpoints require moderator or admin roles
+* Comment, Discussion, and Board creation/editing requires authentication
+* Resources may have role-based access controls
+
+### Moderation
+
+Moderation is supported through the Talk API. [additional moderation documentation coming soon]
+
+### Tags
+
+The Talk API supports tags. [additional documentation coming soon]
+
+### Examples
+
+Some examples of FEM components that use Talk data include, but are not limited to:
+
+* [Navbar, Notifications and Messages](https://github.com/zooniverse/front-end-monorepo/tree/main/packages/lib-react-components/src/hooks#useunreadmessages)
+* [Classify page, QuickTalk](https://github.com/zooniverse/front-end-monorepo/tree/main/packages/lib-classifier/src/components/Classifier/components/QuickTalk)
+* FEM Subject Talk Page
+  * [Subject discussions](https://github.com/zooniverse/front-end-monorepo/blob/main/packages/app-project/src/screens/SubjectTalkPage/components/SubjectTalkData/SubjectTalkData.jsx)
+  * [Subject comments, including hooks useComments, useTalkRoles](https://github.com/zooniverse/front-end-monorepo/blob/main/packages/app-project/src/screens/SubjectTalkPage/components/SubjectTalkData/components/Discussion/Discussion.jsx)
+
 ## Contentful
 
 ## Zooniverse Blogs
-
-
