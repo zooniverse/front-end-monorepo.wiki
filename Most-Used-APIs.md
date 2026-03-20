@@ -26,7 +26,7 @@ Some of the components that use ERAS stats include, but are not limited to:
 * [Group stats page](https://github.com/zooniverse/front-end-monorepo/blob/main/packages/lib-user/src/components/GroupStats/GroupStats.jsx)
 * [Classify page, Your Stats section](https://github.com/zooniverse/front-end-monorepo/blob/main/packages/app-project/src/screens/ClassifyPage/components/YourProjectStats/YourProjectStatsContainer.jsx)
 
-### Basic GET Examples
+### Basic ERAS GET Examples
 
 For project-scoped user classifications, bucketed by day:
 
@@ -40,7 +40,7 @@ For a bounded 7-day window:
 GET https://eras.zooniverse.org/classifications/users/12345?project_id=6789&period=day&start_date=2023-05-01&end_date=2023-05-08
 ```
 
-### Equivalent Hook Example
+### ERAS Hook Example
 
 The same request shape through a [stats hook](https://github.com/zooniverse/front-end-monorepo/blob/main/packages/lib-user/src/hooks/useStats.js):
 
@@ -59,7 +59,7 @@ const { data: stats, error, isLoading } = useStats({
 
 The hook determines the proper ERAS host (production or staging), provides client-side authorization, loading/error state, and response caching.
 
-### Response
+### ERAS Response
 
 See the [ERAS Wiki for detailed request and response documentation](https://github.com/zooniverse/eras/wiki/API-Callout-Examples), including field definitions and example responses.
 
@@ -198,7 +198,7 @@ Moderation is supported through the Talk API. [additional moderation documentati
 
 ### Tags
 
-The Talk API supports tags. [additional documentation coming soon]
+The Talk API supports tags. [additional tags documentation coming soon]
 
 ### Examples
 
