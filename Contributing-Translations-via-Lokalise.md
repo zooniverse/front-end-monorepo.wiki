@@ -39,6 +39,11 @@ We’ll work through an example using French.
 
    ![Translation with Variable](https://user-images.githubusercontent.com/23665803/179580334-970f5eb2-f8b3-4af7-af7c-1c2dd7c8baab.png)
 
+6. Some English translations contain the pattern `<0> Text </0>`. This is for inline links, like the screenshot below. Please try to keep the `<0> </0>` pattern in your translation.
+
+    <img width="463" alt="Example of inline link pattern" src="https://github.com/user-attachments/assets/9fb12fd6-c59e-40cc-b881-52c998cac459" />
+
+
 
 ### Additional Notes
 
