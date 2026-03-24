@@ -30,7 +30,7 @@ We’ll work through an example using French.
    ![Example Translation Key](https://user-images.githubusercontent.com/23665803/179577852-b69d036f-bd2c-4384-a87e-b34f3e18e980.png)
 
 3. Click on the text in the French column to edit a translation. Most of them will say *Empty* and need new text. To filter by empty translations, select “Untranslated” from the Filter dropdown.
-4. Once you’ve edited a translation, submit it by clicking on the checkmark. See screenshot below:
+4. Once you’ve edited a translation, submit it by clicking on the blue "Save" button. See screenshot below:
 
    ![Submit Translation](https://user-images.githubusercontent.com/23665803/179580167-a6440def-9d5e-4f36-aeae-b7a31828b7f3.png)
 
@@ -50,6 +50,6 @@ We’ll work through an example using French.
 ### Next Steps
 
 - Please notify Zooniverse when you’ve completed the language translation.
-- The Zooniverse team will review your submitted translations and publish them to the live website within a couple of weeks.
+- The Zooniverse team will review your submitted translations and publish them to the live website.
 - We may reach out to you to review a preview of Zooniverse’s website in a certain language to doublecheck translations.
 - Thanks again!
