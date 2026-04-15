@@ -12,7 +12,7 @@ Thank you for helping us add translations to Zooniverse.org! Below are instructi
 ### Lokalise Dashboard
 
 - Clicking the Lokalise icon in the upper left corner will show your dashboard ([https://app.lokalise.com](https://app.lokalise.com)).
-- In your dashboard you’ll see the projects you've been given permission to translate (for example, FEM: lib-content, etc). These Lokalise projects represent different parts of the website.
+- In your dashboard you’ll see the projects you've been given permission to translate (for example, FEM: lib-classifier, FEM: lib-content, etc). These Lokalise projects represent different parts of the website.
 
 
 ### Submitting Translations
