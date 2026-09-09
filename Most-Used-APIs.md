@@ -122,6 +122,58 @@ Currently only two paths exist (transcription + drawing). Mixed reducer types in
 
 ## Sugar
 
+Sugar is Zooniverse's notification service. It pushes server-sent events to the browser over a
+websocket, falling back to long polling. Talk notifications, project announcements and
+intervention experiments all arrive this way.
+
+The server is [zooniverse/sugar](https://github.com/zooniverse/sugar), a wrapper around Redis
+pub/sub. The client ships inside panoptes-client as
+[`lib/SugarClient`](https://github.com/zooniverse/panoptes-javascript-client/tree/main/lib/SugarClient),
+wired up by [`lib/sugar.js`](https://github.com/zooniverse/panoptes-javascript-client/blob/main/lib/sugar.js).
+The standalone [Sugar-Client](https://github.com/zooniverse/Sugar-Client) repo is archived and
+cannot connect to the current server; ignore it.
+
+Full API reference, generated from the client source and verified by its test suite:
+[`docs/sugar.md`](https://github.com/zooniverse/panoptes-javascript-client/blob/main/docs/sugar.md)
+([PR #293](https://github.com/zooniverse/panoptes-javascript-client/pull/293)).
+
+### Data Flow
+
+```
+Panoptes auth change → sugarClient.refreshToken() → socket opens
+       ↓
+sugarClient.subscribeTo('user:1755' | 'project-1755' | 'zooniverse')
+       ↓
+server publishes → { channel, type, data }
+       ↓
+sugarClient.on('notification' | 'announcement' | 'experiment')
+```
+
+Nothing calls `connect()` directly. The socket is created with `manual: true` and only opens
+when Panoptes auth hands the client a token, so a logged-out visitor never connects.
+
+### Where It Is Used
+
+| App | Channel | What it does | File |
+|-----|---------|--------------|------|
+| FEM | `user:<id>` | Talk notification and message counts in ZooHeader | [`Notifications.js`](https://github.com/zooniverse/front-end-monorepo/blob/main/packages/app-project/stores/User/UserPersonalization/Notifications/Notifications.js) |
+| FEM | `project-<id>` | Counts the visitor in project presence | [`useSugarProject.js`](https://github.com/zooniverse/front-end-monorepo/blob/main/packages/app-project/src/hooks/useSugarProject.js) |
+| PFE | `project-<id>` | Intervention experiments | [`interventions.js`](https://github.com/zooniverse/Panoptes-Front-End/blob/main/app/redux/ducks/interventions.js), [`init-store.js`](https://github.com/zooniverse/Panoptes-Front-End/blob/main/app/redux/init-store.js) |
+| PFE | section, default `zooniverse` | Talk presence | [`talk/index.cjsx`](https://github.com/zooniverse/Panoptes-Front-End/blob/main/app/talk/index.cjsx) |
+| PFE | HTTP only | Active user list and count | [`active-users.jsx`](https://github.com/zooniverse/Panoptes-Front-End/blob/main/app/talk/active-users.jsx), [`talk-status.jsx`](https://github.com/zooniverse/Panoptes-Front-End/blob/main/app/pages/project/home/talk-status.jsx) |
+
+Private channels are colon separated (`user:1755`), public ones hyphenated (`project-1755`).
+`project:1755` is not a project channel.
+
+### Worth Knowing
+
+* `unsubscribeFrom` leaves `on` listeners registered. Only `off` removes them, so a routine that
+  subscribes and registers together and later only unsubscribes will handle every message twice.
+* Subscribing to a channel you are not allowed to join is a silent no-op. No frame, no error, and
+  `subscribeTo` still returns `true`.
+* `lib/sugar.js` only exports in a browser, so SSR code has to import it dynamically and guard
+  until it resolves.
+
 ## Talk
 
 Talk is Zooniverse's message-board space. Each project has its own Talk boards that act as a forum for volunteers to interact with one another as well as the research team. You can find the API source code at the [Talk API repository](https://github.com/zooniverse/talk-api).
