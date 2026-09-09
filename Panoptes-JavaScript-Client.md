@@ -18,13 +18,16 @@ What we use (or _used to use_) PJC for:
 - Fetching, creating, and updating Zooniverse Resources (e.g. Workflows, Subjects, etc)
   - This was mostly used in PFE. In FEM, this is mostly supplanted by [Panoptes.js](https://github.com/zooniverse/front-end-monorepo/tree/main/packages/lib-panoptes-js)
 
-## How FEM Uses PJC
+## auth library: Standard Authentication
 
-As mentioned, FEM mostly 
+As mentioned, FEM mostly uses PJC for managing authentication states, and this is where the `auth` library comes in.
 
-### auth: Standard Authentication
+- Code: https://github.com/zooniverse/panoptes-javascript-client/blob/721b696/lib/auth.js
+- This library **maintains state,** 
 
-TODO
+The `auth` library is used for managing authentication, and authentication state.
+
+Usage:
 
 ```
 import auth from 'panoptes-client/lib/auth'
@@ -70,39 +73,77 @@ auth.stopListening('change', checkUserSession)
 ```
 
 
-### oauth
+## oauth library: 
 
-Mostly used for FEM's lib-classifier dev server.
+The `oauth` library is the [OAuth-compatible authentication library.](https://oauth.net/2/) (No surprises there.) In FEM, this is mostly used for the Classifier's (lib-classifier's) dev server. Curious devs can also use OAuth to allow Zooniverse users access to their websites (i.e. custom frontends).
+
+The main differences when using `oauth` instead of `auth` are as follows:
+
+- When the user tries to sign in, they're directed to Panoptes (i.e. the OAuth server, at https://panoptes.zooniverse.org/users/sign_in) to sign in, before being redirected back to the website.
+- `auth` is meant to work fairly seamlessly with `*.zooniverse.org` domain websites.
+- `oauth` can be used with non-`*.zooniverse.org` websites. (i.e. custom frontends)
+- You'll need to set up a Zooniverse OAuth app at https://panoptes.zooniverse.org/oauth/applications, specify the scope of the app (i.e. what resources does the website need), and 
+
+### Setup
+
+When your website (custom frontend) starts, the `oauth` needs to initialise contact with the Panoptes server, to check if there's a signed-in user.
+
+`oauth.init()` is a Promise that returns either...
+- a Panoptes User resource, if there's a signed-in user (determined either by checking either local storage, or the URL hash in the case of a user that was juuust redirected back from the Panoptes Sign In page) 
+- or null.
 
 ```
 oauth.init('ZOONIVERSE_OAUTH_APP_ID')
 .then((user) => {
-  // yadda yadda
+  // If the user is signed, do something with the Zooniverse User resource.
 })
 ```
 
-```
-oauth.signIn(window.location.origin)
+### Sign In
 
-oauth.signOut().then(...)
+`oauth.signIn()` will send users to the Panoptes Sign In page. A return URL is required so the Panoptes server knows where to send the now-authenticated user back to on a successful sign in.
+
 ```
+oauth.signIn(WEBSITE_RETURN_URL)
+```
+
+### Sign Out
+
+`oauth.signOut() is an async method that informs Panoptes that the user is signing out (i.e. https://panoptes.zooniverse.org/users/sign_out) and scrubs all user data from the library's local state.
+
+- It should _always return_ null.
+- If there's an error, it'll be a _thrown_ error has has to be catch()-ed.
+
+```
+oauth.signOut()
+.then(() => {
+  // Clean up your website's data store, etc
+})
+```
+
+### Checking Bearer Token
+
+`oauth.checkBearerToken()` is an async method that gets the token data of a signed-in user.
 
 ```
 const token = await oauth.checkBearerToken()
-if (token) {
-  return `Bearer ${token.access_token}`
-}
 ```
+
+If a user is signed in, the returned value will be in the shape of...
+
+```
+{ access_token: 'eyBlahBlahBlah',  // This bit's the important bit.
+  token_type: 'Bearer',
+  expires_in: '7200',
+  expires_at: 946684800000 }
+```
+
+If there's no signed-in user, the returned value will be null.
+
+### Listening for Events
+
+`oauth.listen()` and `oauth.stopListening()` should function the same as their `auth` siblings. Check the documentation for that.
 
 ## Other Ways To Use PJC
 
-TODO: document historical uses of PJC
-
-
-
-
-
-
-
-
-
+TODO: document historical uses of PJC. This has mostly been replaced with Panoptes.js
