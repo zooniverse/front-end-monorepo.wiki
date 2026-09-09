@@ -33,22 +33,15 @@ Usage:
 import auth from 'panoptes-client/lib/auth'
 ```
 
+### Checking Current User
+
 **auth.checkCurrent()**
 
 ```
 const panoptesUser = await auth.checkCurrent()
 ```
 
-**auth.signIn()**
-
-**auth.signOut()**
-
-```
-function onSignOut() {
-  userStore.clear()
-  auth.signOut()
-}
-```
+### Checking Current User's Bearer Token
 
 **auth.checkBearerToken()**
 
@@ -57,13 +50,25 @@ const token = await auth.checkBearerToken()
 const authorization = token ? `Bearer ${token}` : ''
 ```
 
+### Signing In and Signing Out
+
+**auth.signIn()**
+
+**auth.signOut()**
+
+### Account Management
+
 **auth.register()**
+
+**auth.changePassword()**
 
 **auth.resetPassword()**
 
 **auth.requestPasswordReset()**
 
 **auth.unsubscribeEmail()**
+
+### Listening for Events
 
 **auth.listen(), auth.stopListening()**
 
@@ -72,6 +77,15 @@ auth.listen('change', checkUserSession)
 auth.stopListening('change', checkUserSession)
 ```
 
+### Disable Account
+
+☠️ Dangerous Forbidden Technique ☠️
+
+**auth.disableAccount()** disables or deletes a signed-in user's account, maybe, probably? Nobody knows for sure. All I can tell you is that we _don't_ use this method anywhere in our FEM or PFE code, so it may be a legacy from days of yore.
+
+Nowadays, if a Zooniverse user wants to delete their account, they need to go to https://panoptes.zooniverse.org/profile [(alt)](https://signin.zooniverse.org/profile) and click on "Cancel My Account"
+
+So for the love of goodness, please don't use this function.
 
 ## oauth library: 
 
@@ -88,7 +102,7 @@ The main differences when using `oauth` instead of `auth` are as follows:
 
 When your website (custom frontend) starts, the `oauth` needs to initialise contact with the Panoptes server, to check if there's a signed-in user.
 
-`oauth.init()` is a Promise that returns either...
+**oauth.init()** is a Promise that returns either...
 - a Panoptes User resource, if there's a signed-in user (determined either by checking either local storage, or the URL hash in the case of a user that was juuust redirected back from the Panoptes Sign In page) 
 - or null.
 
@@ -101,7 +115,7 @@ oauth.init('ZOONIVERSE_OAUTH_APP_ID')
 
 ### Sign In
 
-`oauth.signIn()` will send users to the Panoptes Sign In page. A return URL is required so the Panoptes server knows where to send the now-authenticated user back to on a successful sign in.
+**oauth.signIn()** will send users to the Panoptes Sign In page. A return URL is required so the Panoptes server knows where to send the now-authenticated user back to on a successful sign in.
 
 ```
 oauth.signIn(WEBSITE_RETURN_URL)
@@ -109,7 +123,7 @@ oauth.signIn(WEBSITE_RETURN_URL)
 
 ### Sign Out
 
-`oauth.signOut() is an async method that informs Panoptes that the user is signing out (i.e. https://panoptes.zooniverse.org/users/sign_out) and scrubs all user data from the library's local state.
+**oauth.signOut()** is an async method that informs Panoptes that the user is signing out (i.e. https://panoptes.zooniverse.org/users/sign_out) and scrubs all user data from the library's local state.
 
 - It should _always return_ null.
 - If there's an error, it'll be a _thrown_ error has has to be catch()-ed.
@@ -123,7 +137,7 @@ oauth.signOut()
 
 ### Checking Bearer Token
 
-`oauth.checkBearerToken()` is an async method that gets the token data of a signed-in user.
+**oauth.checkBearerToken()** is an async method that gets the token data of a signed-in user.
 
 ```
 const token = await oauth.checkBearerToken()
@@ -142,7 +156,7 @@ If there's no signed-in user, the returned value will be null.
 
 ### Listening for Events
 
-`oauth.listen()` and `oauth.stopListening()` should function the same as their `auth` siblings. Check the documentation for that.
+**oauth.listen()** and **oauth.stopListening()** should function the same as their `auth` siblings. Check the documentation for that.
 
 ## Other Ways To Use PJC
 
