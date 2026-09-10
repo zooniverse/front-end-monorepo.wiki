@@ -9,11 +9,11 @@ Overview:
 - Repo: https://github.com/zooniverse/panoptes-javascript-client
 - PJC was originally designed for Zooniverse's early frontend, [PFE](https://github.com/zooniverse/Panoptes-Front-End/) (Panoptes Front End).
 - As of Sep 2026, it's still used on [FEM](https://github.com/zooniverse/front-end-monorepo/) (Front End Monorepo), but we have plans to replace it.
-- PJC **maintains state,** which basically means the library knows/remembers when a user is logged in, without the frontend code having to explicitly keep track of the state in its own store.
+- PJC **maintains state,** which basically means the library knows/remembers when a user is signed in, without the frontend code having to explicitly keep track of the state in its own store.
 
 What we use (or _used to use_) PJC for:
 
-- Managing Zooniverse user authentication. (Login, logout, getting bearer tokens, etc)
+- Managing Zooniverse user authentication. (Sign in, sign out, getting bearer tokens, etc)
   - This is the primary use in FEM.
 - Fetching, creating, and updating Zooniverse Resources (e.g. Workflows, Subjects, etc)
   - This was mostly used in PFE. In FEM, this is mostly supplanted by [Panoptes.js](https://github.com/zooniverse/front-end-monorepo/tree/main/packages/lib-panoptes-js)
@@ -43,26 +43,31 @@ import auth from 'panoptes-client/lib/auth'
 
 **auth.checkCurrent()** is an async function that _initialises the authentication state_ and checks if a user is currently signed in.
 
-(Reminder: if you don't initialise the auth system, you can never be sure if "user === null" means "user isn't logged in" or "I haven't asked Panoptes if there's a user to begin with")
+(Reminder: if you don't initialise the auth system, you can never be sure if "user === null" means "user isn't signed in" or "I haven't asked Panoptes if there's a user to begin with so I don't know". Therefore, checkCurrent() should be called at least once when the page loads, before any "who's the current signed-in user" code triggers.)
 
-If a user is signed in, this function will return a Panoptes User resource. Otherwie, it's null.
+If a user isn't signed in, this function returns null.
+
+If a user _is_ signed in, this function returns a Panoptes User resource. _Also,_ if this is the first time this session that a signed-in user is confirmed, then the following will also occur: 1. the internal state of the `auth` object will update to save the User resource and bearer token details, and 2. the `"change"` event will be emitted, with the User resource as an argument.
 
 ```
 const panoptesUser = await auth.checkCurrent()
 ```
 
-In many cases, we don't care about the returned User resource, and just want to initialise the authentication system so we can get to the other parts.
+In many cases in FEM, we don't care about the returned User resource, and just want to initialise the authentication system so we can get to the other parts.
 
 ```
 await auth.checkCurrent()
 const token = await auth.checkBearerToken()
 ```
 
-For the dev-curious, checkBearerToken() also triggers a refresh of the user's _bearer token_ (the magic ticket stub provided by Panoptes, which the client/browser can use to prove its user's identity) in the even that the token has expired.
+Fun facts:
+
+- checkCurrent() determines if _Panoptes_ thinks there's a signed-in user by pinging Panoptes's /oauth/token with a POST request. This request, in addition to specifying a hard-coded client ID, also has a _Panoptes session cookie_ embedded in the request header, which happens outside of the JS code. (i.e. it's a security thing handled implicitly by the browser. Heck, our code can't even see the Panoptes session cookie via document.cookie.)
+- In theory, when a new bearer token is received (as is the case on initialising then detecting a signed-in user), the `"refresh"` event _should_ be emitted, with the bearer token. However, since neither PFE nor FEM ever listens for this event, we've never quite confirmed this.
 
 ### Checking Current User's Bearer Token
 
-**auth.checkBearerToken()** gets the signed-in user's saved bearer token, which can then be used to make authenticated requests to Panoptes. This function returns a string that looks like `"eyABCDEFGHJIJKLMNO..."` if a user is signed in, or an empty string `""` otherwise.
+**auth.checkBearerToken()** is an async function that gets the signed-in user's saved bearer token, which can then be used to make authenticated requests to Panoptes. This function returns a string that looks like `"eyABCDEFGHJIJKLMNO..."` if a user is signed in, or an empty string `""` otherwise.
 
 The bearer token, if you're curious, is saved in the `auth` object itself alongside its expiry details.
 
@@ -74,13 +79,41 @@ const authorization = token ? `Bearer ${token}` : ''
 const response = await fetch('SOME_PANOPTES_ENDPOINT', { headers: { authorization } })
 ```
 
-For context: in PFE, authenticated calls to Panoptes resources (e.g. "fetch all Projects that I own") are made via PJC. In FEM, we're trying to move away from PJC, so we use the bearer token to manually create our own authenticated calls... but we still need PJC to get the bearer token to begin with. 🤷
+Fun facts:
+
+- For context: in PFE, authenticated calls to Panoptes resources (e.g. "fetch all Projects that I own") are made via PJC. In FEM, we're trying to move away from PJC, so we use the bearer token to manually create our own authenticated calls... but we still need PJC to get the bearer token to begin with. 🤷
+- checkBearerToken() also triggers a refresh of the user's _bearer token_ (the magic ticket stub provided by Panoptes, which the client/browser can use to prove its user's identity) in the event that the token has expired.
+  - If a new bearer token is fetched this way, it _should_ emit the `"refresh"` event. However, same caveats apply here as checkCurrent(): this has never been tested in either PFE nor FEM.  
 
 ### Signing In and Signing Out
 
-**auth.signIn()**
+**auth.signIn()** is an async function that uses user-provided credentials to sign into the Panoptes.
 
-**auth.signOut()**
+On a successful sign in, this returns a User resource. _Also,_ the following will occur: 1. the internal state of the `auth` object will update to save the User resource and bearer token details, and 2. the `"change"` event will be emitted, with the User resource as an argument.
+
+On a failed sign in (e.g. wrong password), this throws an error.
+
+```
+try {
+  const user = await auth.signIn({ login: 'foo', password: 'bar })
+} catch (err) {
+  // Failed to sign in, florp.
+}
+```
+
+**auth.signOut()** is an async function that informs Panoptes that the current user wishes to sign out. 
+
+On a successful sign in, this returns null. _Also,_ 1. the internal state of the `auth` object will be updated, and 2. the "change" event will be emitted with null as an argument. i.e. same deal as with .signIn().
+
+On a failed sign out (e.g. user has already signed out), this throws an error.
+
+```
+try {
+  auth.signOut()
+} catch (err) {
+  // Failed to sign out, somehow. Glorph!
+}
+```
 
 ### Account Management
 
