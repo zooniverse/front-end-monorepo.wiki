@@ -1,6 +1,6 @@
 # Panoptes JavaScript Client, aka PJC
 
-🚧 **2026.09.09: This page is still under construction** 🚧
+🚧 **2026.09.10: This page is still under construction. auth's Account Management section still needs to be filled.** 🚧
 
 PJC is a library used to help frontend code (website/web app) to talk to the Panoptes API, where all our Zooniverse data and authentication systems reside. The document is a quick guide on what PJC (updated for **v5.6.2**) has to offer, and how it's used.
 
@@ -129,12 +129,31 @@ try {
 
 ### Listening for Events
 
-**auth.listen(), auth.stopListening()**
+**auth.listen()** and **auth.stopListening()** are your standard add/remove event listener functions.
 
 ```
-auth.listen('change', checkUserSession)
-auth.stopListening('change', checkUserSession)
+function onUserChange (user) {
+  user ? console.log(`A new user has been detected, named ${user.login}!`) : console.log('A user has logged out.')
+}
+
+function appStart () {
+  auth.listen('change', onUserChange)
+}
+
+function appEnd () {
+  auth.stopListening('change', onUserChange)
+}
 ```
+
+There are two events that are emitted by the `auth` object:
+
+- `"change"` is emitted when the signed-in user changes, and has one argument: the signed-in user's User object OR null. This event triggers in the following scenarios:
+  - Authentication session initiated, and Panoptes says there's already a signed-in user.
+  - User has successfully signed in.
+  - User has successfully signed out.
+  - User has just created a new account, which triggers an automatic sign in.
+  - User just... disabled their account? (See below.) But seriously, don't worry about this scenario.
+- `"refesh"` is emitted when a new bearer token is received or renewed, and has one argument: the bearer token (in the shape of `"eyABCDEFGHIJKLMNO..."`).
 
 ### Disable Account
 
