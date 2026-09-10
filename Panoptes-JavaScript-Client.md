@@ -165,7 +165,7 @@ Nowadays, if a Zooniverse user wants to delete their account, they need to go to
 
 So for the love of goodness, please don't use this function.
 
-## oauth library: 
+## oauth library: Authentication For Custom Frontends
 
 The `oauth` library is the [OAuth-compatible authentication library.](https://oauth.net/2/) (No surprises there.) In FEM, this is mostly used for the Classifier's (lib-classifier's) dev server. Curious devs can also use OAuth to allow Zooniverse users access to their websites (i.e. custom frontends).
 
