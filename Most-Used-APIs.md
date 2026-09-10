@@ -4,9 +4,138 @@
 
 ## Panoptes
 
-### Server-side vs Client-side
+Panoptes is Zooniverse's core API: a Rails app for projects, workflows, subjects, classifications, users, and more. It's a REST API that returns JSON and often utilizes common query parameters like `page`, `page_size`, `filter`, `sort`, and `include` (for linked resources). Nearly every FEM page reads from Panoptes, and submitting a classification is the fundamental action of the classifier. Full resource and endpoint reference: [Panoptes API docs](https://zooniverse.github.io/panoptes/#introduction), GitHub repository: [zooniverse/panoptes](https://github.com/zooniverse/panoptes#documentation).
 
-https://github.com/zooniverse/front-end-monorepo/pull/3345
+Panoptes has two environments that FEM is configured to use, depending on whether you're working with live or test data:
+
+* **Production**: `https://www.zooniverse.org/api`
+* **Staging** (testing): `https://panoptes-staging.zooniverse.org/api`
+
+### Resources
+
+Some of the resources Panoptes exposes, and what they represent to FEM:
+
+* **Projects** - a Zooniverse project
+* **Workflows** - the set of tasks/questions volunteers answer for a project
+* **Subjects** / **Subject Sets** - the media (images, video, audio, data, etc.) volunteers classify, and the groupings they belong to
+* **Classifications** - a volunteer's completed (or in-progress) response to a subject/workflow
+* **Users** - a volunteer's account and profile
+* **User Groups** / **Memberships** - groups of users and their group membership roles
+* **Collections** - a user-curated set of subjects
+* **Organizations** - a group of projects
+* **Translations** - localized strings for a project, workflow, tutorial, etc.
+* **Tutorials** / **Field Guides** - classification help content
+* **Project Roles** / **Project Preferences** / **Collection Roles** / **Collection Preferences** - per-user permissions and settings scoped to a project or collection
+* **Media** - images/avatars/backgrounds attached to the above resources
+
+### Common Queries
+
+Fetching a project by id:
+
+```http
+GET https://panoptes-staging.zooniverse.org/api/projects/1234
+```
+
+Fetching a project by slug:
+
+```http
+GET https://panoptes-staging.zooniverse.org/api/projects?slug=zooniverse/example-project
+```
+
+Fetching a project's workflows:
+
+```http
+GET https://panoptes-staging.zooniverse.org/api/workflows?project_id=1234
+```
+
+Fetching subjects to classify for a workflow:
+
+```http
+GET https://panoptes-staging.zooniverse.org/api/subjects/queued?workflow_id=1234
+```
+
+Fetching a signed-in user's favorites collection of subjects:
+
+```http
+GET https://panoptes-staging.zooniverse.org/api/collections?current_user_roles=owner,contributor,collaborator,viewer&favorite=true&sort=display_name
+```
+
+Submitting a classification, the fundamental action of the classifier:
+
+```http
+POST https://panoptes-staging.zooniverse.org/api/classifications
+```
+
+See [`ClassificationStore`](https://github.com/zooniverse/front-end-monorepo/blob/main/packages/lib-classifier/src/store/ClassificationStore.js) for how FEM builds the request body.
+
+### Authentication
+
+Many resources require authentication. Panoptes provides an OAuth 2.0 authentication mechanism. See [the related Panoptes documentation](https://zooniverse.github.io/panoptes/?http#authentication) for more details.
+
+FEM gets the signed-in user's bearer token client-side via `panoptes-client`'s `auth.checkBearerToken()`, then passes it along as an `authorization` header on authenticated requests, as shown below.
+
+### Panoptes Clients
+
+FEM interacts with Panoptes primarily through two clients:
+
+- [**Panoptes.js**](https://github.com/zooniverse/front-end-monorepo/tree/main/packages/lib-panoptes-js) - the FEM JavaScript client for interacting with the Panoptes API, with many common resource specific requests pre-configured
+- [**Panoptes JavaScript Client**](https://github.com/zooniverse/panoptes-javascript-client) - the preceding JavaScript client for interacting with the Panoptes API, largely superseded by Panoptes.js, though still used for authentication and user session management
+
+#### Non-Authenticated Fetch Example
+
+Public resources, like a project's details, don't require a bearer token:
+
+```javascript
+import { projects } from '@zooniverse/panoptes-js'
+
+const response = await projects.getBySlug({ query: { slug: 'zooniverse/example-project' } })
+const [project] = response.body.projects
+```
+
+#### Authenticated Fetch Example
+
+Resources scoped to the signed-in user, like their favorites collection, require a bearer token passed as an `authorization` header:
+
+```javascript
+import { collections } from '@zooniverse/panoptes-js'
+import auth from 'panoptes-client/lib/auth'
+
+const token = await auth.checkBearerToken()
+const authorization = `Bearer ${token}`
+const response = await collections.get({ authorization, query: { favorite: true } })
+const { collections: userCollections } = response.body
+```
+
+#### Hook Example
+
+FEM components often consume Panoptes data through a hook, so requests are cached and re-fetched as needed:
+
+```javascript
+import { collections } from '@zooniverse/panoptes-js'
+import useSWR from 'swr'
+
+// ...SWROptions
+
+async function fetchUserFavorites({ authorization, query }) {
+  const response = await collections.get({ authorization, query })
+  return response?.body?.collections
+}
+
+function useUserFavorites({ authorization, project }) {
+  const query = { favorite: true, project_ids: [project?.id] }
+  const key = authorization ? { authorization, query } : null
+  const { data } = useSWR(key, fetchUserFavorites) // Pass SWR options here
+  return data
+}
+```
+
+### Where FEM Uses Panoptes
+
+Some examples of FEM code that reads or writes Panoptes data include, but are not limited to:
+
+* [`app-project`'s `fetch` helpers](https://github.com/zooniverse/front-end-monorepo/tree/main/packages/app-project/src/helpers) - server-side project, workflow, subject, and team data for page builds
+* [`usePanoptesUser` and related hooks](https://github.com/zooniverse/front-end-monorepo/blob/main/packages/app-project/src/hooks/usePanoptesUser.js) - client-side user and project data
+* `lib-classifier`'s [`ClassificationStore`](https://github.com/zooniverse/front-end-monorepo/blob/main/packages/lib-classifier/src/store/ClassificationStore.js) and [`SubjectStore`](https://github.com/zooniverse/front-end-monorepo/blob/main/packages/lib-classifier/src/store/SubjectStore.js) - the classifier's core read/write loop
 
 ## ERAS
 
