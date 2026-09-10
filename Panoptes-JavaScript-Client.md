@@ -18,14 +18,20 @@ What we use (or _used to use_) PJC for:
 - Fetching, creating, and updating Zooniverse Resources (e.g. Workflows, Subjects, etc)
   - This was mostly used in PFE. In FEM, this is mostly supplanted by [Panoptes.js](https://github.com/zooniverse/front-end-monorepo/tree/main/packages/lib-panoptes-js)
 
+Additional reading:
+
+- The frontend dev team previously studied how authentication _should_ work, and how PJC actually does it. Check _Frontend Dev - Understanding Auth 2024.12.19_: https://docs.google.com/presentation/d/1KwqAjUcFa7QENV2N-qpDs7deILp_nIHl_K-ZBx8G9K4/edit?usp=sharing (🔒 requires Zooniverse account)
+
 ## auth library: Standard Authentication
 
 As mentioned, FEM mostly uses PJC for managing authentication states, and this is where the `auth` library comes in.
 
-- Code: https://github.com/zooniverse/panoptes-javascript-client/blob/721b696/lib/auth.js
-- This library **maintains state,** 
+The `auth` library is used for managing authentication (sign in & sign out), authentication state ("am I signed in?"), and other functions related to the Zooniverse user account.
 
-The `auth` library is used for managing authentication, and authentication state.
+- Code: https://github.com/zooniverse/panoptes-javascript-client/blob/721b696/lib/auth.js
+- This library **maintains state,** meaning the `auth` object itself will save and keep track of the current signed-in user data.
+- Works best with `*.zooniverse.org` domain websites.
+- Unlike the `oauth` library, the user can remain on the same webpage when signing in. (i.e. they're not redirected to Panoptes to sign in, then redirected back to the website on success.)
 
 Usage:
 
@@ -35,20 +41,40 @@ import auth from 'panoptes-client/lib/auth'
 
 ### Checking Current User
 
-**auth.checkCurrent()**
+**auth.checkCurrent()** is an async function that _initialises the authentication state_ and checks if a user is currently signed in.
+
+(Reminder: if you don't initialise the auth system, you can never be sure if "user === null" means "user isn't logged in" or "I haven't asked Panoptes if there's a user to begin with")
+
+If a user is signed in, this function will return a Panoptes User resource. Otherwie, it's null.
 
 ```
 const panoptesUser = await auth.checkCurrent()
 ```
 
+In many cases, we don't care about the returned User resource, and just want to initialise the authentication system so we can get to the other parts.
+
+```
+await auth.checkCurrent()
+const token = await auth.checkBearerToken()
+```
+
+For the dev-curious, checkBearerToken() also triggers a refresh of the user's _bearer token_ (the magic ticket stub provided by Panoptes, which the client/browser can use to prove its user's identity) in the even that the token has expired.
+
 ### Checking Current User's Bearer Token
 
-**auth.checkBearerToken()**
+**auth.checkBearerToken()** gets the signed-in user's saved bearer token, which can then be used to make authenticated requests to Panoptes. This function returns a string that looks like `"eyABCDEFGHJIJKLMNO..."` if a user is signed in, or an empty string `""` otherwise.
+
+The bearer token, if you're curious, is saved in the `auth` object itself alongside its expiry details.
 
 ```
+await auth.checkCurrent()
 const token = await auth.checkBearerToken()
 const authorization = token ? `Bearer ${token}` : ''
+
+const response = await fetch('SOME_PANOPTES_ENDPOINT', { headers: { authorization } })
 ```
+
+For context: in PFE, authenticated calls to Panoptes resources (e.g. "fetch all Projects that I own") are made via PJC. In FEM, we're trying to move away from PJC, so we use the bearer token to manually create our own authenticated calls... but we still need PJC to get the bearer token to begin with. 🤷
 
 ### Signing In and Signing Out
 
@@ -146,7 +172,7 @@ const token = await oauth.checkBearerToken()
 If a user is signed in, the returned value will be in the shape of...
 
 ```
-{ access_token: 'eyBlahBlahBlah',  // This bit's the important bit.
+{ access_token: 'eyABCDEFGHJIJKLMNO',  // This bit's the important bit.
   token_type: 'Bearer',
   expires_in: '7200',
   expires_at: 946684800000 }
